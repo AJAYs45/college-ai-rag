@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Design tokens. Light and dark are the same variable names with different
+   values, so components never branch on theme — they just use `bg-surface`,
+   `text-ink`, `border-line` and so on.
+   ========================================================================== */
+@layer base {
+  :root {
+    --c-canvas: 248 250 252; /* slate-50  */
+    --c-surface: 255 255 255;
+    --c-elevated: 255 255 255;
+    --c-line: 226 232 240; /* slate-200 */
+    --c-ink: 15 23 42; /* slate-900 */
+    --c-ink-muted: 71 85 105; /* slate-600 */
+    --c-ink-faint: 148 163 184; /* slate-400 */
+
+    --glass-bg: 255 255 255;
+    --glass-alpha: 0.72;
+    color-scheme: light;
+  }
+
+  .dark {
+    --c-canvas: 7 11 24;
+    --c-surface: 15 20 38;
+    --c-elevated: 22 28 50;
+    --c-line: 39 47 76;
+    --c-ink: 237 242 255;
+    --c-ink-muted: 156 168 199;
+    --c-ink-faint: 105 117 149;
+
+    --glass-bg: 18 24 45;
+    --glass-alpha: 0.6;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-line;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+
+  /* Typography hierarchy — used via these semantic classes, not ad-hoc sizes */
+  .t-display {
+    @apply font-display text-3xl font-bold tracking-tight sm:text-4xl;
+  }
+  .t-title {
+    @apply font-display text-xl font-semibold tracking-tight sm:text-2xl;
+  }
+  .t-heading {
+    @apply font-display text-base font-semibold sm:text-lg;
+  }
+  .t-body {
+    @apply text-sm leading-relaxed text-ink-muted sm:text-[0.9375rem];
+  }
+  .t-label {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint;
+  }
+  .t-mono {
+    @apply font-mono text-[0.8125rem];
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-canvas;
+  }
+
+  ::selection {
+    @apply bg-brand-500/25;
+  }
+
+  /* Scrollbars: unobtrusive but visible on hover */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--c-ink) / 0.18) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full;
+    background-color: rgb(var(--c-ink) / 0.16);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--c-ink) / 0.3);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Glassmorphism surface — the signature look of the app */
+  .glass {
+    background-color: rgb(var(--glass-bg) / var(--glass-alpha));
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    @apply border border-white/10 shadow-soft dark:border-white/[0.07];
+  }
+
+  .glass-strong {
+    background-color: rgb(var(--glass-bg) / 0.86);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+    @apply border border-white/[0.12] shadow-lift dark:border-white/[0.09];
+  }
+
+  /* Hairline top highlight that makes rounded cards read as physical */
+  .sheen {
+    position: relative;
+  }
+  .sheen::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.28),
+      transparent
+    );
+  }
+
+  .text-gradient {
+    @apply bg-gradient-brand bg-clip-text text-transparent;
+  }
+
+  /* Animated gradient border, used for the AI surfaces */
+  .ring-gradient {
+    position: relative;
+  }
+  .ring-gradient::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] p-px;
+    background: linear-gradient(
+      135deg,
+      rgb(99 102 241 / 0.5),
+      rgb(139 92 246 / 0.15),
+      rgb(6 182 212 / 0.5)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-ink/[0.07] dark:bg-white/[0.06];
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--c-ink) / 0.06),
+      transparent
+    );
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Respect the OS "reduce motion" setting for every animation we ship */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
